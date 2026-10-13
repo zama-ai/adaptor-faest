@@ -1,32 +1,17 @@
 #include "../adaptor_signature.h"
 #include "../instances.h"
-#include "bench_timing.h"
 #include "bench_utils.h"
 
+#include <chrono>
 #include <cinttypes>
 #include <cstdio>
 #include <cstdlib>
-#include <fstream>
 #include <iostream>
-#include <string>
 
-// Detect SCALING_FACTOR: returns cycles/ms (perf counters) or 1000 (clock µs fallback).
-static double detect_scaling_factor() {
-    std::ifstream paranoid_f("/proc/sys/kernel/perf_event_paranoid");
-    if (paranoid_f.is_open()) {
-        int paranoid = 3;
-        paranoid_f >> paranoid;
-        if (paranoid <= 2) {
-            std::ifstream freq_f("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq");
-            if (freq_f.is_open()) {
-                uint64_t freq_khz = 0;
-                freq_f >> freq_khz;
-                if (freq_khz > 0)
-                    return static_cast<double>(freq_khz); // cycles/ms = kHz
-            }
-        }
-    }
-    return 1000.0; // clock() fallback returns µs; 1 ms = 1000 µs
+using benchmark_clock = std::chrono::steady_clock;
+
+static double elapsed_ms(benchmark_clock::time_point start) {
+    return std::chrono::duration<double, std::milli>(benchmark_clock::now() - start).count();
 }
 
 struct adaptor_timing_t {
@@ -70,14 +55,6 @@ static int bench_adaptor(const bench_options_t* options) {
     printf("Instance: N=%u, tau=%u\n",
            instance.num_MPC_parties, instance.num_repetitions);
 
-    double sf = detect_scaling_factor();
-
-    timing_context_t ctx;
-    if (!timing_init(&ctx)) {
-        printf("Failed to initialize timing.\n");
-        return -1;
-    }
-
     std::vector<adaptor_timing_t> timings(options->iter);
 
     for (uint32_t i = 0; i < options->iter; ++i) {
@@ -88,52 +65,45 @@ static int bench_adaptor(const bench_options_t* options) {
         const std::vector<uint8_t>& helium_pk = helium_kp.second;
 
         // KeyGen: FAEST keypair only
-        uint64_t t0 = timing_read(&ctx);
+        auto t0 = benchmark_clock::now();
         adaptor_keypair_t kp = adaptor_keygen();
-        uint64_t t1 = timing_read(&ctx);
-        t.keygen_ms = (t1 - t0) / sf;
+        t.keygen_ms = elapsed_ms(t0);
 
         // preSign
-        t0 = timing_read(&ctx);
+        t0 = benchmark_clock::now();
         pre_signature_t sigma_tilde = adaptor_presign(
             kp.sk, {msg, msg + sizeof(msg)}, helium_pk, instance);
-        t1 = timing_read(&ctx);
-        t.presign_ms = (t1 - t0) / sf;
+        t.presign_ms = elapsed_ms(t0);
         t.sigma_tilde_size = sigma_tilde.faest_sig.size() + sigma_tilde.seed.size();
 
         // pVer
-        t0 = timing_read(&ctx);
+        t0 = benchmark_clock::now();
         bool pv = adaptor_pver(sigma_tilde, {msg, msg + sizeof(msg)}, kp.pk, helium_pk, instance);
-        t1 = timing_read(&ctx);
-        t.pver_ms = (t1 - t0) / sf;
+        t.pver_ms = elapsed_ms(t0);
         if (!pv) std::cerr << "pVer failed\n";
 
         // Adapt
-        t0 = timing_read(&ctx);
+        t0 = benchmark_clock::now();
         adaptor_sig_t sigma = adaptor_adapt(
             kp.pk, {msg, msg + sizeof(msg)}, sigma_tilde, helium_kp, instance);
-        t1 = timing_read(&ctx);
-        t.adapt_ms = (t1 - t0) / sf;
+        t.adapt_ms = elapsed_ms(t0);
         t.sigma_size = sigma.helium_pk.size() + sigma.enc_key.size()
                      + sigma.faest_sig.size() + sigma.helium_sig.size();
 
         // Ver
-        t0 = timing_read(&ctx);
+        t0 = benchmark_clock::now();
         bool v = adaptor_ver(kp.pk, {msg, msg + sizeof(msg)}, sigma, instance);
-        t1 = timing_read(&ctx);
-        t.ver_ms = (t1 - t0) / sf;
+        t.ver_ms = elapsed_ms(t0);
         if (!v) std::cerr << "Ver failed\n";
 
         // Ext
-        t0 = timing_read(&ctx);
+        t0 = benchmark_clock::now();
         std::vector<uint8_t> extracted = adaptor_ext(
             kp.pk, {msg, msg + sizeof(msg)}, sigma_tilde, sigma, instance);
-        t1 = timing_read(&ctx);
-        t.ext_ms = (t1 - t0) / sf;
+        t.ext_ms = elapsed_ms(t0);
         if (extracted != helium_kp.first) std::cerr << "Ext failed\n";
     }
 
-    timing_close(&ctx);
     print_timings(timings);
     return 0;
 }

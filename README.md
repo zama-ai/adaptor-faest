@@ -29,6 +29,32 @@ input arguments are given, the result will be written to the file
 ./run-benchmarks.sh
 ```
 
+## Docker
+
+The `Dockerfile` builds and runs both the benchmarks in this directory and the
+baseline in `baseline/`, with a fixed toolchain: the `rust:1.94.0-trixie` image
+(rustc 1.94.0, GCC 14, Debian 13) pinned by digest, other packages from a fixed
+Debian snapshot, and Rust dependencies from `Cargo.lock`. The baseline needs
+AVX2, so use an x86-64 host.
+
+```
+docker build -t adaptor-faest-bench .
+docker run --rm -v "$PWD/results:/results" adaptor-faest-bench
+```
+
+If the `baseline/faest-arch-opt` submodule is not checked out, the build
+fetches the pinned commit itself.
+
+The results are written to `results/`:
+
+| File | Content |
+|------|---------|
+| `summary.csv` | One row per scheme, in the same columns as the comparison table in the paper |
+| `adaptor-faest.csv`, `adaptor-faest.log` | Output of `./run-benchmarks.sh` (timings in ms, sizes in bytes) |
+| `criterion/` | Full criterion reports |
+| `baseline-table.tex` | LaTeX row printed by `baseline/tools/bench_adaptor.py` |
+| `baseline-bench_adaptor_output.txt` | Raw per-iteration baseline timings |
+
 ## Profiling
 
 

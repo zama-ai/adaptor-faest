@@ -68,7 +68,7 @@ The benchmark script auto-detects the `SCALING_FACTOR` based on whether the Linu
 
 ## Adaptor Signature Benchmarks
 
-The `bench_adaptor` binary times all six adaptor operations (KeyGen, preSign, pVer, Adapt, Ver, Ext) and reports per-iteration timings in milliseconds along with signature sizes in bytes.
+The `bench_adaptor` binary times all six adaptor operations (KeyGen, preSign, pVer, Adapt, Ver, Ext) and reports per-iteration timings in milliseconds along with signature sizes in bytes. It measures elapsed wall time using `std::chrono::steady_clock`, so it does not need performance-counter permissions or CPU frequency information.
 
 Run from the `build/` directory:
 

@@ -1,0 +1,13 @@
+# Host build artifacts must not leak into the image: they are built for the
+# host CPU/OS and would make the container build non-reproducible.
+.git
+**/.git
+**/.DS_Store
+target
+bench-results.csv
+baseline/build
+baseline/**/*.o
+baseline/**/*.a
+baseline/bench_output.txt
+baseline/bench_adaptor_output.txt
+results
