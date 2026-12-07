@@ -2,9 +2,11 @@
 
 This repo is the artifact for the paper
 "[Practical Adaptor Signatures for NP from Online/Offline NIZK](https://eprint.iacr.org/2026/2155.pdf)".
-It implements the paper's post-quantum adaptor signature scheme on top of
-FAEST-128f. It also contains a baseline implementation of Ciampi et al.
-for comparison.
+It implements the paper's post-quantum adaptor signature scheme on top of FAEST-128f. 
+For comparison, it also contains a baseline implementation of an implementation of the [Ciampi et al.](https://eprint.iacr.org/2024/1773.pdf) adaptor signature construction, instantiated with FAEST-128f and the [Takahash-Zaverucha](https://eprint.iacr.org/2021/1704.pdf) verifiable encryption scheme. 
+
+The root directory contains the main implementation and the benchmark code, see below for instructions and more details can be found in the paper. 
+The `baseline` directory contains the C/C++ implementation of the baseline, see [baseline/README.md](./baseline/README.md) for instructions.
 
 ## Paper/artifact mapping
 
@@ -86,8 +88,8 @@ it automatically.
 
 | File | Content |
 |------|---------|
-| `summary.csv` | One row per scheme, in the column order of the paper's comparison table: sizes of `apk`, `ask`, pre-signature and adapted signature in bytes, then KeyGen, preSign, pVer, Adapt, Ver and Ext in ms (medians for adaptor-faest, means over 100 runs for the baseline). Empty cells are not measured. |
-| `adaptor-faest.csv`, `adaptor-faest.log` | Output of `./run-benchmarks.sh`: one row per (variant, step) with the median time in ms and the size in bytes |
+| `summary.csv` | One row per scheme, in the column order of the paper's comparison table: sizes of `apk`, `ask`, pre-signature and adapted signature in bytes, then KeyGen, preSign, pVer, Adapt, Ver and Ext in ms (medians for adaptor-faest, means over 100 runs for the baseline). |
+| `adaptor-faest.csv`, `adaptor-faest.log` | Output of `./run-benchmarks.sh`: one row per (variant, step) with the median time in ms and the size in bytes (the `secret_key` row has a size but no time) |
 | `criterion/` | Full criterion reports (open `criterion/report/index.html`) |
 | `baseline-table.tex` | LaTeX table row printed by `baseline/tools/bench_adaptor.py` |
 | `baseline-bench_adaptor_output.txt` | Raw per-iteration baseline timings |
