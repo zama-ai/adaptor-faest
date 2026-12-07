@@ -61,7 +61,12 @@ get_median_ms() {
     variant="${VARIANTS[$i]}"
     group="${BENCH_GROUPS[$i]}"
     size_title="${SIZE_TITLES[$i]}"
-    for step in keygen pre_sign pre_ver adapt ver sign ext; do
+    for step in keygen secret_key pre_sign pre_ver adapt ver sign ext; do
+      if [[ "$step" == secret_key ]]; then
+        # Not a timed step: only reports |ask|.
+        printf "%s,%s,,%s\n" "$variant" "$step" "$(get_size "$size_title" as_keygen_sk)"
+        continue
+      fi
       t=$(get_median_ms "$group" "$step")
       case "$step" in
         keygen)   sz=$(get_size "$size_title" as_keygen) ;;

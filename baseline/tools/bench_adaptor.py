@@ -30,7 +30,7 @@ def parse_bench(filename):
 
     count = 0
     keygen = presign = pver = adapt = ver = ext = 0.0
-    st_size = s_size = 0
+    st_size = s_size = apk_size = ask_size = 0
 
     for line in data_lines:
         if not line.strip():
@@ -44,6 +44,8 @@ def parse_bench(filename):
         ext     += float(cols[5])
         st_size += int(cols[6])
         s_size  += int(cols[7])
+        apk_size += int(cols[8])
+        ask_size += int(cols[9])
         count   += 1
 
     keygen  /= count
@@ -54,13 +56,13 @@ def parse_bench(filename):
     ext     /= count
     st_size //= count
     s_size  //= count
+    apk_size //= count
+    ask_size //= count
 
-    return keygen, presign, pver, adapt, ver, ext, st_size, s_size
+    return keygen, presign, pver, adapt, ver, ext, st_size, s_size, apk_size, ask_size
 
 
 SCHEME      = r"\cite{RSA:CLTZ25} $+$ \cite{CiC:TakZav24}"
-APK_BYTES   = 32   # ADAPTOR_PK_BYTES (FAEST 128f public key)
-ASK_BYTES   = 32   # ADAPTOR_SK_BYTES (FAEST 128f secret key)
 
 HEADER = (r"Scheme & $|\apk|$ & $|\ask|$ & $|\psig|$ & $|\asig|$ & "
           r"$\asGen$ & $\aspSig$ & $\aspVer$ & $\asAdapt$ & $\asVer$ & $\asExt$")
@@ -74,8 +76,8 @@ for param_idx, N, tau in instances:
         print(f"Failed to run {executable} for param {param_idx}")
         continue
 
-    keygen, presign, pver, adapt, ver, ext, st_size, s_size = parse_bench(logfile)
-    print(f"{SCHEME} & {APK_BYTES} & {ASK_BYTES} & "
+    keygen, presign, pver, adapt, ver, ext, st_size, s_size, apk_size, ask_size = parse_bench(logfile)
+    print(f"{SCHEME} & {apk_size} & {ask_size} & "
           f"{st_size} & {s_size} & "
           f"{keygen:.2f} & {presign:.2f} & {pver:.2f} & "
           f"{adapt:.2f} & {ver:.2f} & {ext:.2f} \\\\")

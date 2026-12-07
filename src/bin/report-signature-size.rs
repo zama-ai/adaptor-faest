@@ -5,6 +5,7 @@ use faest::faest_internal::FAEST128fParameters;
 fn print_report(name: &str, sizes: &SignatureSizes) {
     println!("{name}");
     println!("  public key      ({:>6} B)  [as_keygen]", sizes.public_key);
+    println!("  secret key      ({:>6} B)  [as_keygen_sk]", sizes.secret_key);
     println!(
         "  pre-signature   ({:>6} B)  [as_pre_sign]",
         sizes.pre_signature

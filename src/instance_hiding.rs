@@ -438,6 +438,7 @@ pub mod test_utils {
 
         SignatureSizes {
             public_key: <<P::OWF as OWFParameters>::PK as Unsigned>::USIZE,
+            secret_key: <<P::OWF as OWFParameters>::SK as Unsigned>::USIZE,
             pre_signature: pre_sig.size(),
             adapted_signature: a_sig.size(),
             direct_signature: direct_sig.size(),
