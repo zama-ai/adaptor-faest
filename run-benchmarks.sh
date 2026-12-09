@@ -64,7 +64,8 @@ get_median_ms() {
     for step in keygen secret_key pre_sign pre_ver adapt ver sign ext; do
       if [[ "$step" == secret_key ]]; then
         # Not a timed step: only reports |ask|.
-        printf "%s,%s,,%s\n" "$variant" "$step" "$(get_size "$size_title" as_keygen_sk)"
+        sz=$(get_size "$size_title" as_keygen_sk)
+        printf "%s,%s,,%s\n" "$variant" "$step" "$sz"
         continue
       fi
       t=$(get_median_ms "$group" "$step")
