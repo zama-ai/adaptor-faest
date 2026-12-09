@@ -2,8 +2,8 @@
 
 This repo is the artifact for the paper
 "[Practical Adaptor Signatures for NP from Online/Offline NIZK](https://eprint.iacr.org/2026/2155.pdf)".
-It implements the paper's post-quantum adaptor signature scheme on top of FAEST-128f. 
-For comparison, it also contains a baseline implementation of an implementation of the [Ciampi et al.](https://eprint.iacr.org/2024/1773.pdf) adaptor signature construction, instantiated with FAEST-128f and the [Takahash-Zaverucha](https://eprint.iacr.org/2021/1704.pdf) verifiable encryption scheme. 
+It implements the paper's post-quantum adaptor signature scheme on top of FAEST-128f.
+For comparison, it also contains a baseline implementation of an implementation of the [Ciampi et al.](https://eprint.iacr.org/2024/1773.pdf) adaptor signature construction, instantiated with FAEST-128f and the [Takahashi-Zaverucha](https://eprint.iacr.org/2021/1704.pdf) verifiable encryption scheme.
 
 The root directory contains the main implementation and the benchmark code, see below for instructions and more details can be found in the paper. 
 The `baseline` directory contains the C/C++ implementation of the baseline, see [baseline/README.md](./baseline/README.md) for instructions.
