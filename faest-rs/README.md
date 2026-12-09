@@ -1,4 +1,4 @@
-# NOTE: this is a branch with an extended API of FAEST v2, used for adaptor signature.
+# NOTE: this is a modification of FAEST v2 (based on the commit [bf7c9e23072a388b2aad3b5cf2f37f3677267af8](https://github.com/ait-crypto/faest-rs/tree/bf7c9e23072a388b2aad3b5cf2f37f3677267af8)) with an extended API, used for adaptor signature.
 
 # Pure Rust implementation of the FAEST digital signature scheme
 
